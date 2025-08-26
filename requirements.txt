@@ -1,0 +1,7 @@
+google-genai
+openai
+pydantic
+python-dotenv
+rich
+tiktoken
+unidecode
