@@ -39,6 +39,12 @@ def get_server_status():
     return {"status": "ok", "load": 0.34}
 
 
+class _Handler(fking.completions.StreamEventHandler):
+
+    def on_content_delta(self, delta: str) -> None:
+        print(delta, end="", flush=True)
+
+
 if __name__ == "__main__":
     rich.pretty.install()
 
@@ -47,22 +53,45 @@ if __name__ == "__main__":
         get_server_status,
     ]
 
+    instructions = "Show the weather, and then, like a tweeting-sensationalist, fashionista, give a fashion tip based on the weather."
     tools_schema = [tool.schema for tool in tools]
+
+    print("Non-streaming w/tools:")
     response = fking.completions.create(
         model="gpt-4o-mini",
-        input="What is the server status?",
+        input="What is the weather in New York City?",
+        instructions=instructions,
         tools=tools,
     )
 
     text_response = response.choices[0].message.content
     print(text_response)
 
-    response = fking.completions.create(
-        model="gemini-2.5-pro",
-        input="What is the weather in Boston, MA?",
-        instructions="Create an SVG weather icon source file for the returned weather data.",
+    print()
+    print("Streaming response with tools:")
+
+    response_stream_with_tools = fking.completions.stream(  # this is the same as completions.complete(stream=True)
+        model="gpt-4o-mini",
+        input="What's the weather like in New York?",
+        instructions=instructions,
         tools=tools,
     )
 
-    text_response = response.choices[0].message.content
-    print(text_response)
+    for chunk in response_stream_with_tools:
+        text_content = chunk.choices[0].delta.content
+        if text_content:
+            print(text_content, end="", flush=True)
+
+    print()
+    print("Streaming response w/tools & event handler:")
+
+    # let the event handler take care of stream events, no need to manually iterate over the stream
+    # i plan on using this handler method for websocket communications for a web-chat app
+    fking.completions.stream_events(
+        model="gpt-4o-mini",
+        input="What's the weather like in New York?",
+        instructions=instructions,
+        tools=tools,
+        # stream=True,  # yield events like completions.stream() (which is different than completions.complete(stream=True))
+        event_handler=_Handler(),
+    )

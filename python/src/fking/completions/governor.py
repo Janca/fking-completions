@@ -1,4 +1,4 @@
-from openai import NotGiven, NOT_GIVEN
+import openai
 from openai.types.chat.chat_completion import ChatCompletion
 
 from .client import Input, count_tokens, create_messages
@@ -80,7 +80,7 @@ class TokenGovernor:
         self,
         model: str,
         input: Input,
-        instructions: str | NotGiven = NOT_GIVEN,
+        instructions: str | openai.NotGiven = openai.NOT_GIVEN,
     ) -> float:
         messages = create_messages(input, instructions)
         prompt_tokens = sum(

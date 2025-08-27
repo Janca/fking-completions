@@ -58,6 +58,60 @@ Creates a chat completion and parses the response into a Pydantic model.
 - `governor` (TokenGovernor, optional): Cost tracking governor
 - `**kwargs`: Additional OpenAI API parameters
 
+### `stream(model, input, **kwargs)`
+
+Creates a streaming chat completion and returns an iterable of response chunks.
+
+**Parameters:**
+- `model` (str | AdvancedModel): Model identifier or advanced model config
+- `input` (str | BaseModel | dict | list): Input message(s)
+- `instructions` (str, optional): System instructions
+- `tools` (list[FunctionTool], optional): Tools for function calling
+- `governor` (TokenGovernor, optional): Cost tracking governor
+- `**kwargs`: Additional OpenAI API parameters
+
+### `stream_events(model, input, event_handler, **kwargs)`
+
+Creates a streaming chat completion and handles events through a custom handler.
+
+**Parameters:**
+- `model` (str | AdvancedModel): Model identifier or advanced model config
+- `input` (str | BaseModel | dict | list): Input message(s)
+- `event_handler` (StreamEventHandler): Custom event handler instance
+- `instructions` (str, optional): System instructions
+- `tools` (list[FunctionTool], optional): Tools for function calling
+- `governor` (TokenGovernor, optional): Cost tracking governor
+- `**kwargs`: Additional OpenAI API parameters
+
+## Streaming
+
+### Basic Streaming
+
+```python
+# Stream response chunks
+for chunk in fking.completions.stream(
+    model="gpt-4o-mini",
+    input="Tell me a story",
+):
+    if chunk.choices[0].delta.content:
+        print(chunk.choices[0].delta.content, end="", flush=True)
+```
+
+### Event Handler Streaming
+
+```python
+class MyHandler(fking.completions.StreamEventHandler):
+    def on_content_delta(self, delta: str) -> None:
+        print(delta, end="", flush=True)
+
+# Use custom event handler
+fking.completions.stream_events(
+    model="gpt-4o-mini",
+    input="Tell me a story",
+    event_handler=MyHandler(),
+)
+```
+
 ## Function Calling
 
 ### Creating Tools
@@ -241,6 +295,7 @@ See `scripts/example.py` for complete usage examples including:
 - Tool creation with complex arguments
 - Multi-turn conversations
 - Cost tracking
+- Streaming responses with tools
 - Different model providers
 
 ## Requirements

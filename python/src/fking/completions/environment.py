@@ -10,7 +10,7 @@ EnvironmentGetT = typing.TypeVar("EnvironmentGetT")
 
 def getenv(
     key: str,
-    type: typing.Type[EnvironmentGetT] = str,
+    type: type[EnvironmentGetT] = str,
     default: EnvironmentGetT | None = None,
     required: bool = False,
 ) -> EnvironmentGetT:

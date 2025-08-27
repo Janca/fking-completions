@@ -17,7 +17,7 @@ FunctionResultT = typing.TypeVar("FunctionResultT", bound=pydantic.BaseModel)
 class OpenAIToolFunction(typing.TypedDict):
     name: str
     description: str
-    parameters: dict[str, any]
+    parameters: dict[str, typing.Any]
 
 
 class OpenAITool(typing.TypedDict):
@@ -29,8 +29,8 @@ class OpenAITool(typing.TypedDict):
 class FunctionTool:
     name: str
     description: str
-    args_type: typing.Type[FunctionArgsT] | None
-    result_type: typing.Type[FunctionResultT] | None
+    args_type: type[FunctionArgsT] | None
+    result_type: type[FunctionResultT] | None
     fn: typing.Callable[[FunctionArgsT | None], FunctionResultT]
     schema: OpenAITool
 
@@ -45,8 +45,8 @@ class FunctionTool:
 def create_tool(
     name: str | None = None,
     description: str | None = None,
-    args_type: typing.Type[FunctionArgsT] | None = None,
-    result_type: typing.Type[FunctionResultT] | None = None,
+    args_type: type[FunctionArgsT] | None = None,
+    result_type: type[FunctionResultT] | None = None,
 ):
     def decorator(fn: typing.Callable) -> FunctionTool:
         _name = name or fn.__name__
@@ -65,8 +65,8 @@ def create_tool(
 
         sig = inspect.signature(fn)
         params = list(sig.parameters.values())
-        _args_type: typing.Optional[typing.Type[pydantic.BaseModel]] = args_type
-        _result_type: typing.Optional[typing.Type[pydantic.BaseModel]] = result_type
+        _args_type: typing.Optional[type[pydantic.BaseModel]] = args_type
+        _result_type: typing.Optional[type[pydantic.BaseModel]] = result_type
 
         # Auto-determine args_type if not provided
         if _args_type is None:
@@ -137,8 +137,8 @@ def create_tool(
 def execute_tool(
     tool: FunctionTool,
     tool_call: ChatCompletionMessageToolCall,
-) -> dict[str, any]:
-    args_type: typing.Type[FunctionArgsT] | None = tool.args_type
+) -> dict[str, typing.Any]:
+    args_type: type[FunctionArgsT] | None = tool.args_type
 
     try:
         args = (
@@ -168,7 +168,7 @@ def execute_tool(
 def execute_tools(
     tools: typing.Sequence[FunctionTool],
     tool_calls: typing.Sequence[ChatCompletionMessageToolCall],
-) -> list[dict[str, any]]:
+) -> list[dict[str, typing.Any]]:
     tool_map = {tool.name: tool for tool in tools}
 
     return [

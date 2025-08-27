@@ -6,7 +6,6 @@ import openai
 import pydantic
 import tiktoken
 
-from openai import NotGiven, NOT_GIVEN
 from openai.types.chat.chat_completion_tool_message_param import (
     ChatCompletionToolMessageParam,
 )
@@ -29,7 +28,7 @@ ModelType = typing.Literal["openai", "gemini"]
 class AdvancedModel:
     model: str
     client: openai.OpenAI
-    kwargs: dict[str, any]
+    kwargs: dict[str, typing.Any]
 
 
 ModelLike = str | AdvancedModel
@@ -48,7 +47,7 @@ def _get_client_type(model: str) -> ModelType:
 
 def create_messages(
     input: Input,
-    instructions: str | NotGiven = NOT_GIVEN,
+    instructions: str | openai.NotGiven = openai.NOT_GIVEN,
 ) -> list[ChatCompletionToolMessageParam]:
     if isinstance(input, pydantic.BaseModel):
         input = input.model_dump_json()
@@ -59,7 +58,7 @@ def create_messages(
     if isinstance(input, dict):
         input = [input]
 
-    if isinstance(input, list) and instructions != NOT_GIVEN:
+    if isinstance(input, list) and instructions != openai.NOT_GIVEN:
         if input[0]["role"] == "user":
             input.insert(0, {"role": "system", "content": instructions})
 
